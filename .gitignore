@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
+.cache/
+__pycache__/
+
+# Your own pictures and brief documents: kept on this computer, not in the public repository.
+characters/
+Gemini_Generated_Image*.png
+AURALISS_Claude_Code_Prompt*.md
+
+# Local tool settings and copied skills.
+.claude/
+references/

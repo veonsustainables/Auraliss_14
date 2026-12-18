@@ -1,0 +1,46 @@
+---
+import { link } from '../../lib/link';
+import Base from '../../layouts/Base.astro';
+import Closing from '../../components/Closing.astro';
+import Mark from '../../components/Mark.astro';
+import { pages } from '../../data/pages';
+import { zyren } from '../../data/products';
+---
+
+<Base title={pages.zyren.title} description={pages.zyren.summary} page="zyren" draft="src/data/pages.ts and src/data/products.ts">
+  <!-- One continuous shot. Her three roles are shown by her body: folded, open, and closing in on one answer. -->
+  <section class="shot shot--left" data-scene="dawn" data-air='{"auraX":-0.42,"auraR":0.31}'>
+    <div class="shot__view"><div class="shot__hold" data-hold><Mark actor="zyren" class="star" enter="descend" ask={{ yaw: 24 }} describe /></div></div>
+    <div class="shot__text" data-steps>
+      <div data-cue='{"zyren":{"yaw":24,"open":0,"zoom":1,"pitch":0,"look":"cursor","light":1}}'>
+        <h1 class="name" data-reveal>{pages.zyren.headline}</h1>
+        <p class="lead" data-rise="0.4">{pages.zyren.summary}</p>
+        <div class="actions" data-rise="0.55"><a class="button" href={link('/contact')}>Talk to us</a><a class="button button--line" href={link('/products/ayam')}>Meet Ayam</a></div>
+      </div>
+      {zyren.steps.map((step) => <div class="step" data-cue={JSON.stringify(step.cue)}><h2>{step.title}</h2><p class="lead">{step.text}</p></div>)}
+    </div>
+  </section>
+
+  <section class="section" data-ground="light" data-scene="day">
+    <h2 class="title" data-reveal>{zyren.dayTitle}</h2>
+    <dl class="rows day" data-rise="children">{zyren.day.map((d) => <div><dt>{d.name}</dt><dd>{d.text}</dd></div>)}</dl>
+  </section>
+
+  <section class="section rule" data-scene="silk"><h2 class="huge" data-reveal data-quiet>{zyren.ruleTitle}</h2><p class="lead" data-rise>{zyren.rule}</p></section>
+
+  <Closing {...zyren.call} />
+</Base>
+
+<style>
+  .shot__hold { display: grid; align-items: end; padding-bottom: 9svh; }
+  .star { height: min(82svh, 64rem); }
+  .name { font-size: min(calc(var(--size-hero) * 1.35), 24svh); line-height: 0.9; letter-spacing: -0.05em; margin-left: -0.04em; }
+  .day { margin-top: var(--s6); }
+  .rule { display: grid; gap: var(--s5); align-content: center; min-height: 110svh; }
+  .rule h2 { max-width: 10ch; }
+  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
+    .shot__hold { align-items: start; padding: calc(var(--header-h) + 1svh) 0 0; }
+    .star { height: 48svh; }
+    .name { font-size: min(25vw, 13svh); }
+  }
+</style>

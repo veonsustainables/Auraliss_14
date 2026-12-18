@@ -1,0 +1,52 @@
+---
+import { link } from '../../lib/link';
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { pages } from '../../data/pages';
+
+const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const day = (date: Date) => new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(date);
+const [latest, ...rest] = posts;
+---
+
+<Base title={pages.blog.title} description={pages.blog.summary} page="blog" draft="src/data/pages.ts and src/content/blog">
+  <section class="open" data-scene="dusk">
+    <h1 class="huge" data-reveal data-quiet>{pages.blog.headline}</h1>
+    <p class="lead" data-rise="0.4">{pages.blog.summary}</p>
+  </section>
+
+  {latest && (
+    <section class="section latest" data-ground="light" data-scene="day">
+      <a href={link(`/blog/${latest.id}`)}>
+        <time datetime={latest.data.date.toISOString().slice(0, 10)} data-rise>{day(latest.data.date)}</time>
+        <h2 data-reveal>{latest.data.title}</h2>
+        <p class="lead" data-rise>{latest.data.placeholder && 'Placeholder post. '}{latest.data.summary}</p>
+      </a>
+    </section>
+  )}
+
+  <section class="section list" data-scene="still">
+    <h2 class="title" data-reveal>Earlier notes</h2>
+    <ul data-rise="children">
+      {rest.map((post) => (
+        <li><a href={link(`/blog/${post.id}`)}><time datetime={post.data.date.toISOString().slice(0, 10)}>{day(post.data.date)}</time><h3>{post.data.title}</h3><p>{post.data.placeholder && 'Placeholder post. '}{post.data.summary}</p></a></li>
+      ))}
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .open { min-height: 88svh; padding: calc(var(--header-h) + var(--s6)) var(--gutter) var(--s7); display: grid; align-content: end; gap: var(--s5); }
+  .open .lead { justify-self: end; max-width: 26rem; }
+  .latest a { display: grid; gap: var(--s4); }
+  .latest h2 { font-size: clamp(2.5rem, 1rem + 6.4vw, 9rem); line-height: 0.98; letter-spacing: -0.04em; max-width: 12ch; }
+  time { color: var(--text-soft); }
+  .latest .lead { justify-self: end; max-width: 26rem; }
+  .list { display: grid; gap: var(--s6); }
+  .list a { display: grid; grid-template-columns: minmax(0, 0.5fr) minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--s2) var(--s5); align-items: baseline; padding: var(--s5) 0; border-top: 1px solid var(--line); transition: padding var(--t-ui) var(--ease-settle), color var(--t-react); }
+  .list li:last-child a { border-bottom: 1px solid var(--line); }
+  .list h3 { font-size: var(--size-title); line-height: 1.05; }
+  .list p { color: var(--text-soft); line-height: 1.5; }
+  @media (hover: hover) { .list a:hover { padding-left: var(--s4); color: var(--turquoise-50); } }
+  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { .open .lead, .latest .lead { justify-self: start; } .list a { grid-template-columns: minmax(0, 1fr); } }
+</style>

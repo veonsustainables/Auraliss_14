@@ -1,0 +1,68 @@
+---
+import { link } from '../../lib/link';
+import Base from '../../layouts/Base.astro';
+import Closing from '../../components/Closing.astro';
+import Mark from '../../components/Mark.astro';
+import { pages } from '../../data/pages';
+import { services } from '../../data/services';
+const rows = [services.automation, services.twin];
+---
+
+<Base title={pages.services.title} description={pages.services.summary} page="services" draft="src/data/pages.ts and src/data/services.ts">
+  <!-- One machine, half matter and half light: both services in one picture. -->
+  <section class="hero" data-scene="studio">
+    <div class="words">
+      <h1 class="huge" data-reveal data-quiet>{pages.services.headline}</h1>
+      <p class="lead" data-rise="0.4">{pages.services.summary}</p>
+      <div data-rise="0.55"><a class="button" href={link('/contact')}>Talk to us</a></div>
+    </div>
+    <div class="both">
+      <Mark actor="motor" ask={{ split: 1, yaw: -30 }} describe />
+      <Mark actor="twin" ask={{ split: 1, yaw: -30 }} describe />
+    </div>
+  </section>
+
+  {rows.map((row, i) => (
+    <section class:list={['section', 'service', { 'service--flip': i }]} data-ground={i ? undefined : 'light'} data-scene={i ? 'silk' : 'day'}>
+      <h2 class="huge" data-reveal data-quiet>{row.title}</h2>
+      <div class="about">
+        <p class="lead" data-rise>{row.text}</p>
+        <ul class="rows" data-rise="children">{row.points.map((point) => <li>{point}</li>)}</ul>
+        <div data-rise><a class="button button--line" href={link(row.href)}>{row.label}</a></div>
+      </div>
+    </section>
+  ))}
+
+  <section class="section first" data-scene="still">
+    <h2 class="title" data-reveal>{services.firstTitle}</h2>
+    <dl class="rows" data-rise="children">
+      {services.first.map((row) => <div><dt>{row.when}</dt><dd>Start with <a href={link(row.href)}>{row.start}</a></dd></div>)}
+    </dl>
+  </section>
+
+  <Closing {...services.call} href='/contact' />
+</Base>
+
+<style>
+  .hero { position: relative; min-height: 100svh; padding: calc(var(--header-h) + var(--s4)) var(--gutter) max(var(--s5), 8svh); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: end; gap: var(--s4); }
+  .words { display: grid; gap: var(--s4); justify-items: start; position: relative; z-index: 1; }
+  .words h1 { max-width: 11ch; }
+  .both { position: relative; height: min(58svh, 44rem); margin-bottom: 7svh; }
+  .both > :global(.mark) { position: absolute; inset: 0; }
+  .service { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--s6); align-items: end; min-height: 110svh; align-content: center; }
+  .service h2 { max-width: 8ch; }
+  .service--flip { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+  .service--flip h2 { order: 2; justify-self: end; }
+  .about { display: grid; gap: var(--s5); justify-items: start; }
+  .about .rows { width: 100%; }
+  .about .rows li { display: block; padding: var(--s3) 0; }
+  .first { display: grid; gap: var(--s6); }
+  dd a { color: var(--turquoise); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
+    .hero { grid-template-columns: minmax(0, 1fr); align-content: end; }
+    .both { grid-row: 1; height: 34svh; margin: 0 calc(var(--gutter) * -0.5) 2svh; }
+    .service, .service--flip { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: var(--s5); }
+    .service--flip h2 { order: 0; justify-self: start; }
+    .service h2 { font-size: min(14.5vw, 10svh); }
+  }
+</style>

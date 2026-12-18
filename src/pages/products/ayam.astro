@@ -1,0 +1,61 @@
+---
+import { link } from '../../lib/link';
+import Base from '../../layouts/Base.astro';
+import Closing from '../../components/Closing.astro';
+import Mark from '../../components/Mark.astro';
+import { pages } from '../../data/pages';
+import { ayam } from '../../data/products';
+---
+
+<Base title={pages.ayam.title} description={pages.ayam.summary} page="ayam" draft="src/data/pages.ts and src/data/products.ts">
+  <!-- One continuous shot. It walks in with the title and stays while the words go by. -->
+  <section class="shot" data-scene="studio">
+    <div class="shot__view"><div class="shot__hold" data-hold><Mark actor="ayam" class="star" enter="walk-right" ask={{ yaw: -36, ears: 0.8, pace: 0.85 }} describe /></div></div>
+    <div class="shot__text" data-steps>
+      <div data-cue='{"ayam":{"yaw":-36,"zoom":1,"sit":0,"crouch":0,"look":"cursor","ears":0.8,"tilt":0}}'>
+        <h1 class="name" data-reveal>{pages.ayam.headline}</h1>
+        <p class="lead" data-rise="0.4">{pages.ayam.summary}</p>
+        <div class="actions" data-rise="0.55"><a class="button" href={link('/contact')}>Talk to us</a><a class="button button--line" href={link('/products/zyren')}>Meet Zyren</a></div>
+      </div>
+      {ayam.steps.map((step) => <div class="step" data-cue={JSON.stringify(step.cue)}><h2>{step.title}</h2><p class="lead">{step.text}</p></div>)}
+    </div>
+  </section>
+
+  <section class="section open" data-scene="hall" data-cue-once='{"motor":{"apart":1,"yaw":-20}}'>
+    <div class="head"><h2 class="title" data-reveal>{ayam.openTitle}</h2><p class="lead" data-rise>{ayam.openText}</p></div>
+    <Mark actor="motor" class="machine" ask={{ yaw: -30, speed: 0.35 }} describe />
+    <ul class="parts" data-parts data-rise="children">
+      {ayam.parts.map((p) => <li><button type="button" data-part={p.part} aria-pressed="false"><b>{p.name}</b><span>{p.text}</span></button></li>)}
+    </ul>
+  </section>
+
+  <section class="section" data-ground="light" data-scene="day">
+    <h2 class="title" data-reveal>{ayam.doesTitle}</h2>
+    <dl class="rows does" data-rise="children">{ayam.does.map((d) => <div><dt>{d.name}</dt><dd>{d.text}</dd></div>)}</dl>
+  </section>
+
+  <Closing {...ayam.call} />
+</Base>
+
+<style>
+  .shot__hold { display: grid; align-items: end; padding-bottom: 13svh; }
+  .star { height: min(70svh, 54rem); }
+  .name { font-size: min(calc(var(--size-hero) * 1.35), 24svh); line-height: 0.9; letter-spacing: -0.05em; margin-left: -0.05em; }
+  .open { display: grid; gap: var(--s5); }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s4); }
+  .machine { height: min(58svh, 44rem); }
+  .parts { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s3); }
+  .parts li { display: grid; }
+  .parts button { display: grid; align-content: start; gap: var(--s1); text-align: left; padding: var(--s3) 0; border-top: 1px solid var(--line-strong); color: var(--text-soft); line-height: 1.4; font-size: var(--size-small); transition: border-color var(--t-ui), color var(--t-ui); }
+  .parts b { font-size: var(--size-body); font-weight: var(--weight-strong); color: var(--white); transition: color var(--t-ui); }
+  .parts [aria-pressed='true'] { border-color: var(--turquoise); box-shadow: 0 -1px 0 var(--turquoise); }
+  .parts [aria-pressed='true'] b { color: var(--turquoise); }
+  .does { margin-top: var(--s6); }
+  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
+    .shot__hold { align-items: start; padding: calc(var(--header-h) + 2svh) 0 0; }
+    .star { height: 40svh; margin: 0 calc(var(--gutter) * -1); }
+    .name { font-size: min(26vw, 13svh); }
+    .machine { height: 34svh; margin: 0 calc(var(--gutter) * -1); }
+    .parts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>

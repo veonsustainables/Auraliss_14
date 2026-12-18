@@ -1,0 +1,43 @@
+---
+import { link } from '../../lib/link';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+  return posts.map((post, i) => ({ params: { slug: post.id }, props: { post, next: posts[(i + 1) % posts.length]! } }));
+}
+interface Props { post: CollectionEntry<'blog'>; next: CollectionEntry<'blog'> }
+const { post, next } = Astro.props;
+const { Content } = await render(post);
+const date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(post.data.date);
+---
+
+<Base title={post.data.title} description={post.data.summary} page="post" draft={`src/content/blog/${post.id}.md`}>
+  <!-- Reading is quiet: the light stays low and far away, and nothing else moves. -->
+  <article data-scene="still">
+    <header>
+      <h1 class="huge" data-reveal>{post.data.title}</h1>
+      <p data-rise="0.4"><time datetime={post.data.date.toISOString().slice(0, 10)}>{date}</time>{post.data.placeholder && ', placeholder post'}</p>
+    </header>
+    <div class="prose" data-rise="0.5"><Content /></div>
+  </article>
+
+  <section class="section next" data-ground="light" data-scene="day">
+    <a href={link(`/blog/${next.id}`)}><p data-rise>Read next</p><h2 data-reveal>{next.data.title}</h2></a>
+    <div data-rise><a class="button button--line" href={link('/blog')}>All posts</a></div>
+  </section>
+</Base>
+
+<style>
+  article { padding: calc(var(--header-h) + var(--s7)) var(--gutter) var(--s8); display: grid; gap: var(--s7); }
+  header { display: grid; gap: var(--s4); color: var(--text-soft); }
+  h1 { color: var(--text); max-width: 13ch; }
+  .prose { width: min(100%, 40rem); margin-left: auto; margin-right: max(0px, 12vw); display: grid; gap: var(--s4); font-size: var(--size-lead); line-height: 1.65; }
+  .prose :global(h2) { font-size: var(--size-title); margin-top: var(--s5); }
+  .next { display: grid; gap: var(--s5); }
+  .next > a { display: grid; gap: var(--s3); }
+  .next p { color: var(--text-soft); }
+  .next h2 { font-size: clamp(2.25rem, 1rem + 5vw, 7.5rem); line-height: 1; max-width: 14ch; }
+  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { .prose { margin-right: auto; } article { gap: var(--s6); } }
+</style>

@@ -1,0 +1,184 @@
+---
+import { link } from '../lib/link';
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Closing from '../components/Closing.astro';
+import Mark from '../components/Mark.astro';
+import PostCard from '../components/PostCard.astro';
+import { about, blogPreview, call, researchPreview, showcase, team, testimonials, work } from '../data/home';
+import { pages } from '../data/pages';
+import { researchTopics } from '../data/research';
+import { site } from '../data/site';
+
+const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime()).slice(0, 3);
+---
+
+<Base title={pages.home.title} description={pages.home.summary} page="home" draft="src/data/home.ts, src/data/pages.ts and src/data/research.ts">
+  <!-- First light: an eclipse, a mirror floor and two figures in front of it. -->
+  <section class="hero" data-scene="dawn">
+    <div class="words">
+      <h1 class="huge" data-reveal data-quiet>{site.sloganLines.map((line) => <><span class="line">{line}</span>{' '}</>)}</h1>
+      <p class="lead" data-rise="0.5">{pages.home.summary}</p>
+      <div class="actions" data-rise="0.65"><a class="button" href={link('/contact')}>Talk to us</a><a class="button button--line" href={link('/services')}>See our services</a></div>
+    </div>
+    <Mark actor="zyren" class="tall" enter="descend" ask={{ yaw: -24 }} describe />
+    <Mark actor="ayam" class="low" ask={{ yaw: -52, ears: 0.8 }} describe />
+  </section>
+
+  <section class="section about" data-ground="light" data-scene="day">
+    <h2 class="statement" data-reveal>{about.statement}</h2>
+    <p class="lead" data-rise>{about.note}</p>
+  </section>
+
+  <section class="section work" data-scene="hall">
+    <Mark actor="cell" class="machine" ask={{ yaw: 18 }} describe />
+    <div class="words">
+      <h2 class="title" data-reveal>{work.automation.title}</h2>
+      <p class="lead" data-rise>{work.automation.text}</p>
+      <div data-rise="0.2"><a class="button button--line" href={link(work.automation.href)}>{work.automation.label}</a></div>
+    </div>
+  </section>
+
+  <section class="section work work--twin" data-scene="studio">
+    <div class="pair" data-cue-once='{"motor":{"scan":1},"twin":{"scan":1}}'>
+      <Mark actor="motor" ask={{ yaw: -32, scan: 0 }} describe />
+      <Mark actor="twin" ask={{ yaw: -32, scan: 0 }} describe />
+    </div>
+    <div class="words">
+      <h2 class="title" data-reveal>{work.twin.title}</h2>
+      <p class="lead" data-rise>{work.twin.text}</p>
+      <div data-rise="0.2"><a class="button button--line" href={link(work.twin.href)}>{work.twin.label}</a></div>
+    </div>
+  </section>
+
+  <section class="section needs" data-scene="still">
+    <h2 class="title" data-reveal>{work.needsTitle}</h2>
+    <ul class="rows" data-rise="children">
+      {work.needs.map((need) => <li><a href={link(need.href)}><h3>{need.text}</h3><p>{need.answer}</p></a></li>)}
+    </ul>
+  </section>
+
+  <!-- The full-screen scene: clips from public/videos play here when there are any. -->
+  <section class="showcase" data-scene="dusk" data-video="0.85" aria-label={`${showcase.first} ${showcase.second} ${showcase.third}`}>
+    <p class="big" aria-hidden="true"><span data-reveal>{showcase.first}</span><span data-reveal="0.15">{showcase.second}</span><span data-reveal="0.3">{showcase.third}</span></p>
+    <Mark actor="ayam" class="walker" enter="walk-left" ask={{ yaw: 42, look: 'other', ears: 0.9, pace: 0.85 }} />
+    <Mark actor="zyren" class="glider" enter="descend" ask={{ yaw: -40, look: 'other' }} />
+  </section>
+
+  <section class="section quotes" data-ground="light" data-scene="day">
+    <div class="head"><h2 class="title" data-reveal>{testimonials.title}</h2><p data-rise>{testimonials.note}</p></div>
+    <ul>
+      {testimonials.items.map((item, i) => (
+        <li data-depth={(i * 0.05).toFixed(2)}><figure data-rise={String(0.1 + i * 0.1)}><blockquote>{item.quote}</blockquote><figcaption><strong>{item.name}</strong><br />{item.role}</figcaption></figure></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section research" data-scene="silk">
+    <h2 class="title" data-reveal>{researchPreview.title}</h2>
+    <div>
+      <ul class="rows" data-rise="children">{researchTopics.map((topic) => <li><h3>{topic.title}</h3><p>{topic.text}</p></li>)}</ul>
+      <div data-rise><a class="button button--line" href={link('/research')}>{researchPreview.label}</a></div>
+    </div>
+  </section>
+
+  <section class="section blog" data-scene="still">
+    <div class="head"><h2 class="title" data-reveal>{blogPreview.title}</h2><div data-rise><a class="button button--line" href={link('/blog')}>{blogPreview.label}</a></div></div>
+    <ul data-rise="children">{posts.map((post) => <li><PostCard post={post} /></li>)}</ul>
+  </section>
+
+  <section class="section team" data-ground="light" data-scene="day">
+    <div class="head"><h2 class="title" data-reveal>{team.title}</h2><p data-rise>{team.note}</p></div>
+    <ul data-rise="children">
+      {team.people.map((person) => (
+        <li>
+          <div class="frame"><svg viewBox="0 0 120 150" aria-hidden="true"><circle cx="60" cy="58" r="22"></circle><path d="M18 150c2-32 20-50 42-50s40 18 42 50"></path></svg></div>
+          <p class="name">{person.name}</p><p>{person.role}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <Closing {...call} href='/contact' />
+</Base>
+
+<style>
+  /* Hero */
+  .hero { position: relative; min-height: 100svh; padding: calc(var(--header-h) + var(--s4)) var(--gutter) max(var(--s5), 7svh); display: grid; align-items: end; }
+  .words { display: grid; gap: var(--s4); justify-items: start; }
+  .hero .words { position: relative; z-index: 1; width: fit-content; }
+  .line { display: block; white-space: nowrap; }
+  .hero .lead { max-width: 30rem; }
+  .tall { position: absolute; right: 23vw; bottom: 14svh; width: 25vw; height: min(75svh, 60rem); }
+  .low { position: absolute; right: 2vw; bottom: 9svh; width: 31vw; height: min(40svh, 32rem); }
+
+  /* Statement */
+  .about { display: grid; gap: var(--s6); }
+  .statement { font-size: clamp(2rem, 1rem + 3.5vw, 6.25rem); line-height: 1.06; max-width: 21ch; text-wrap: pretty; }
+  .about .lead { justify-self: end; }
+
+  /* Work */
+  .work { min-height: 118svh; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: center; gap: var(--s5); }
+  .machine { height: min(76svh, 54rem); margin-left: calc(var(--gutter) * -0.7); }
+  .work--twin { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); }
+  .work--twin .words { order: -1; }
+  .pair { display: grid; gap: 2svh; }
+  .pair > :global(.mark) { height: min(38svh, 25rem); }
+  .needs { display: grid; gap: var(--s6); }
+  .needs li { display: block; padding: 0; }
+  .needs a { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--s2) var(--s5); align-items: baseline; padding: var(--s4) 0; transition: padding var(--t-ui) var(--ease-settle), color var(--t-react); }
+  .needs a p { color: var(--turquoise); }
+  @media (hover: hover) { .needs a:hover { padding-left: var(--s4); color: var(--turquoise-50); } }
+
+  /* Showcase */
+  .showcase { position: relative; min-height: 172svh; padding: calc(var(--header-h) + 5svh) var(--gutter) 0; overflow-x: clip; }
+  .big { max-width: none; font-size: min(10.5vw, 19svh); line-height: 0.98; letter-spacing: -0.045em; font-weight: var(--weight-display); font-variation-settings: 'SHRP' 100; display: grid; }
+  .big span:nth-child(2) { justify-self: center; }
+  .big span:nth-child(3) { justify-self: end; }
+  .walker { position: absolute; left: 18vw; bottom: 15svh; width: 32vw; height: min(44svh, 34rem); }
+  .glider { position: absolute; right: 20vw; bottom: 17svh; width: 26vw; height: min(74svh, 58rem); }
+
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s4); margin-bottom: var(--s6); }
+  .head p { color: var(--text-soft); max-width: 22rem; }
+  .quotes ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s5); }
+  figure { margin: 0; display: grid; gap: var(--s5); padding-top: var(--s4); border-top: 2px solid var(--black); }
+  blockquote { margin: 0; font-size: var(--size-heading); font-weight: var(--weight-display); line-height: 1.22; letter-spacing: -0.02em; }
+  figcaption { color: var(--text-soft); line-height: 1.5; }
+  .research { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: var(--s6); }
+  .research .title { position: sticky; top: calc(var(--header-h) + var(--s5)); align-self: start; }
+  .research .rows { margin-bottom: var(--s5); }
+  .research .rows > * { grid-template-columns: 1fr; }
+  .blog ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--s4); }
+  .blog li { display: grid; }
+  .team ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(44%, 13rem), 1fr)); gap: var(--s5) var(--s4); }
+  .frame { aspect-ratio: 4 / 5; display: grid; align-items: end; justify-items: center; overflow: clip; margin-bottom: var(--s3); border-radius: 0.25rem 1.5rem 0.25rem 1.5rem; background: linear-gradient(var(--white), var(--turquoise-25)); }
+  .frame svg { width: 72%; }
+  .frame :is(circle, path) { fill: rgb(0 0 0 / 0.07); }
+  .name { font-weight: var(--weight-strong); }
+  .team li p { line-height: 1.45; }
+
+  @media (min-width: 54.01rem) and (max-height: 46rem), (min-width: 36.01rem) and (min-aspect-ratio: 1001/1000) and (max-height: 46rem) { .hero .huge { font-size: min(var(--size-hero), 13svh); } .hero .words { gap: var(--s3); } }
+  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
+    .hero { min-height: 100svh; padding-bottom: var(--s5); }
+    .hero .huge { font-size: clamp(2.1rem, min(12.2vw, 7.4svh), 5rem); }
+    .hero .words { gap: var(--s3); }
+    .tall { right: 2vw; width: 56vw; bottom: 47svh; height: 42svh; }
+    .low { right: 44vw; width: 54vw; bottom: 45svh; height: 21svh; }
+    .about .lead { justify-self: start; }
+    .work, .work--twin { grid-template-columns: minmax(0, 1fr); align-content: center; min-height: 0; }
+    .machine { height: 46svh; margin: 0 calc(var(--gutter) * -0.6); }
+    .pair > :global(.mark) { height: 24svh; }
+    .work--twin .words { order: 0; }
+    .needs a { grid-template-columns: 1fr; }
+    .showcase { min-height: 130svh; }
+    .big { font-size: min(13.4vw, 10svh); }
+    .walker { left: 2vw; width: 62vw; height: 22svh; bottom: 12svh; }
+    .glider { right: 0; width: 44vw; height: 40svh; bottom: 13svh; }
+    .quotes ul { grid-template-columns: 1fr; gap: var(--s6); }
+    .research { grid-template-columns: 1fr; }
+    .research .title { position: static; }
+  }
+  :global(html[data-motion='reduce']) .research .title { position: static; }
+  /* Short phones */
+  @media (max-width: 36rem) and (max-height: 43rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) and (max-height: 43rem) { .tall { bottom: 54svh; height: 35svh; } .low { bottom: 53svh; height: 17svh; } }
+</style>

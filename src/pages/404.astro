@@ -1,0 +1,26 @@
+---
+import { link } from '../lib/link';
+import Base from '../layouts/Base.astro';
+import Mark from '../components/Mark.astro';
+import { pages } from '../data/pages';
+---
+
+<Base title={pages.notFound.title} description={pages.notFound.summary} page="missing">
+  <section class="lost" data-scene="dusk" data-air='{"auraX":0.5}'>
+    <div class="words">
+      <h1 class="huge" data-reveal data-quiet>{pages.notFound.headline}</h1>
+      <p class="lead" data-rise="0.3">{pages.notFound.summary}</p>
+      <div data-rise="0.45"><a class="button" href={link('/')}>Go to the home page</a></div>
+    </div>
+    <!-- He is looking for it too. -->
+    <Mark actor="ayam" class="ayam" enter="walk-right" ask={{ yaw: -70, crouch: 0.7, ears: 1 }} describe />
+  </section>
+</Base>
+
+<style>
+  .lost { min-height: 100svh; padding: calc(var(--header-h) + var(--s5)) var(--gutter) 10svh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: var(--s5); }
+  .words { display: grid; gap: var(--s4); justify-items: start; }
+  h1 { max-width: 8ch; }
+  .ayam { height: min(48svh, 38rem); }
+  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { .lost { grid-template-columns: minmax(0, 1fr); } .ayam { height: 32svh; order: -1; } }
+</style>

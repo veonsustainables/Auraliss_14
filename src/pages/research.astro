@@ -1,0 +1,45 @@
+---
+import { link } from '../lib/link';
+import Base from '../layouts/Base.astro';
+import Closing from '../components/Closing.astro';
+import { pages } from '../data/pages';
+import { researchNotes as notes, researchTopics } from '../data/research';
+---
+
+<Base title={pages.research.title} description={pages.research.summary} page="research" draft="src/data/pages.ts and src/data/research.ts">
+  <section class="open" data-scene="silk">
+    <h1 class="huge" data-reveal data-quiet>{pages.research.headline}</h1>
+    <p class="lead" data-rise="0.4">{pages.research.summary}</p>
+  </section>
+
+  <!-- One question fills the screen at a time. -->
+  {researchTopics.map((topic, i) => (
+    <section class="question" data-scene={i === 1 ? 'silk' : 'still'} data-air={JSON.stringify({ auraX: [0.6, -0.5, 0.4][i % 3], power: 0.36 })}>
+      <h2 data-reveal>{topic.title}</h2>
+      <p class="lead" data-rise>{topic.text}</p>
+    </section>
+  ))}
+
+  <section class="section papers" data-ground="light" data-scene="day">
+    <h2 class="title" data-reveal>{notes.papersTitle}</h2>
+    <p class="lead" data-rise>{notes.papers}</p>
+  </section>
+
+  <Closing {...notes.call} href='/contact' />
+</Base>
+
+<style>
+  .open { min-height: 100svh; padding: calc(var(--header-h) + var(--s6)) var(--gutter) var(--s7); display: grid; align-content: end; gap: var(--s5); }
+  .open h1 { max-width: 10ch; }
+  .open .lead { justify-self: end; }
+  .question { min-height: 78svh; padding: var(--s6) var(--gutter); display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--s5); align-items: end; align-content: center; }
+  .question:nth-of-type(odd) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
+  .question:nth-of-type(odd) h2 { order: 2; }
+  .question h2 { font-size: clamp(2rem, 1rem + 4vw, 6.5rem); line-height: 1.02; max-width: 12ch; }
+  .papers { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s5); align-items: end; }
+  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
+    .open .lead { justify-self: start; }
+    .question, .question:nth-of-type(odd), .papers { grid-template-columns: minmax(0, 1fr); min-height: 62svh; }
+    .question:nth-of-type(odd) h2 { order: 0; }
+  }
+</style>

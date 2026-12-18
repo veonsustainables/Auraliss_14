@@ -1,0 +1,237 @@
+---
+import { link, here } from '../lib/link';
+import Logo from './Logo.astro';
+import { nav, site } from '../data/site';
+
+const path = here(Astro.url.pathname);
+const current = (href: string) => (path === href ? 'page' : undefined);
+const inside = (href: string) => href !== '/' && (path === href || path.startsWith(`${href}/`));
+---
+
+<header class="header" data-header>
+  <a class="brand" href={link('/')} aria-label={`${site.name} home`}><Logo /></a>
+
+  <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-button>
+    <span data-menu-label>Menu</span>
+    <svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><path d="M1 3L21 3M1 13L21 13" stroke="currentColor" stroke-width="1.5"></path></svg>
+  </button>
+
+  <nav class="nav" id="site-nav" aria-label="Main" data-nav>
+    <ul class="list">
+      {
+        nav.map((item) => (
+          <li class:list={['item', { 'item--cta': item.href === '/contact' }]} data-drop={item.children ? '' : undefined}>
+            <a class="link" href={link(item.href)} aria-current={current(item.href)} data-inside={inside(item.href) ? '' : undefined}>
+              {item.label}
+            </a>
+            {item.children && (
+              <>
+                <button
+                  class="toggle"
+                  type="button"
+                  aria-expanded="false"
+                  aria-controls={`drop-${item.label.toLowerCase()}`}
+                  aria-label={`Show ${item.label.toLowerCase()} pages`}
+                  data-drop-button
+                >
+                  <svg width="11" height="7" viewBox="0 0 11 7" aria-hidden="true"><path d="M1 1l4.5 4.5L10 1" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg>
+                </button>
+                <ul class="drop" id={`drop-${item.label.toLowerCase()}`}>
+                  {item.children.map((child) => (
+                    <li>
+                      <a class="drop-link" href={link(child.href)} aria-current={current(child.href)}>
+                        <span>{child.label}</span>
+                        <small>{child.note}</small>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <span class="progress" aria-hidden="true"><i></i></span>
+</header>
+
+<style>
+  .header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: var(--z-header);
+    height: var(--header-h);
+    padding: 0 var(--gutter);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s4);
+    color: var(--white);
+  }
+  /* The glass sits on its own layer so the dropdowns can blur the page too. */
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: rgb(0 0 0 / 0.66);
+    backdrop-filter: blur(22px);
+    opacity: 0;
+    transition: opacity var(--t-ui) var(--ease-settle), background-color var(--t-ui);
+  }
+  .header[data-scrolled]::before { opacity: 1; }
+  /* Over a light section the bar turns pale and its text dark. */
+  .header { transition: color var(--t-ui); }
+  .header[data-day]:not([data-menu-open]) { color: var(--black); }
+  .header[data-day]::before { background: rgb(234 252 250 / 0.72); }
+  .header[data-day] .drop { color: var(--white); }
+  .header[data-day] .progress i { background: var(--black); }
+  /* Reading progress. */
+  .progress { position: absolute; inset: auto 0 0; height: 1px; opacity: 0; transition: opacity var(--t-ui); }
+  .header[data-scrolled] .progress { opacity: 1; }
+  .progress i { position: absolute; inset: 0; background: var(--turquoise); transform: scaleX(var(--progress, 0)); transform-origin: left; }
+  .brand { display: inline-flex; align-items: center; min-height: 2.75rem; }
+
+  .list { display: flex; align-items: center; gap: var(--s4); font-size: var(--size-small); font-weight: 350; }
+  .item { position: relative; display: flex; align-items: center; }
+  .link { display: inline-flex; align-items: center; min-height: 2.75rem; position: relative; }
+  .link::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0.5rem;
+    height: 1px;
+    background: var(--turquoise);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--t-ui) var(--ease-settle);
+  }
+  .link:hover::after, .link[aria-current]::after, .link[data-inside]::after { transform: scaleX(1); }
+
+  .item--cta .link { padding: 0 var(--s4); border-radius: 99px; background: var(--turquoise); color: var(--black); font-weight: var(--weight-strong); transition: background-color var(--t-react); }
+  .item--cta .link::after { display: none; }
+  .item--cta .link:hover, .item--cta .link[aria-current] { background: var(--turquoise-50); }
+
+  .toggle { display: grid; place-items: center; width: 1.75rem; height: 2.75rem; }
+  .toggle svg { transition: transform var(--t-ui) var(--ease-settle); }
+  .toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
+
+  .drop-link { display: grid; gap: var(--s1); padding: var(--s3); border-radius: 0.5rem; line-height: 1.3; transition: background-color var(--t-react); }
+  .drop-link:hover, .drop-link[aria-current] { background: rgb(44 221 203 / 0.14); }
+  .drop-link small { font-size: 0.9375rem; color: var(--turquoise-25); }
+
+  .menu-button { display: none; align-items: center; gap: var(--s3); min-height: 2.75rem; font-size: var(--size-small); }
+  .menu-button path { transition: d var(--t-ui) var(--ease-settle); }
+  .menu-button[aria-expanded='true'] path { d: path('M5 2L17 14M5 14L17 2'); }
+
+  @media (min-width: 62rem) {
+    .drop {
+      position: absolute;
+      top: 100%;
+      left: calc(var(--s3) * -1);
+      width: 18rem;
+      padding: var(--s2);
+      border: 1px solid var(--line);
+      border-top-color: var(--turquoise);
+      border-radius: 0 0 0.75rem 0.75rem;
+      background: rgb(0 0 0 / 0.86);
+      backdrop-filter: blur(16px);
+      visibility: hidden;
+      opacity: 0;
+      clip-path: inset(0 0 100% 0);
+      transition: clip-path var(--t-ui) var(--ease-settle), opacity var(--t-react), visibility 0s var(--t-ui);
+    }
+    .item[data-open] .drop { visibility: visible; opacity: 1; clip-path: inset(0); transition-delay: 0s; }
+  }
+
+  @media (max-width: 61.99rem) {
+    .menu-button { display: inline-flex; }
+    .nav {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      padding: calc(var(--header-h) + var(--s4)) var(--gutter) var(--s5);
+      background: var(--black);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity var(--t-ui) var(--ease-settle), visibility 0s var(--t-ui);
+    }
+    .header[data-menu-open] .nav { visibility: visible; opacity: 1; transition-delay: 0s; }
+    .header[data-menu-open]::before { opacity: 0; }
+    .list { flex-direction: column; align-items: stretch; gap: 0; }
+    .item { display: block; padding: var(--s3) 0; border-bottom: 1px solid var(--line-soft); }
+    .link { font-size: 1.75rem; font-weight: var(--weight-display); letter-spacing: -0.02em; }
+    .toggle { display: none; }
+    .drop-link { padding: var(--s2) 0 var(--s2) var(--s3); border-left: 1px solid var(--line); border-radius: 0; font-size: 1.125rem; }
+    .item--cta { border: 0; padding-top: var(--s4); }
+    .item--cta .link { font-size: 1.125rem; font-weight: var(--weight-strong); letter-spacing: 0; min-height: 3rem; }
+  }
+</style>
+
+<script>
+  import { lockScroll } from '../motion/site';
+
+  const wide = matchMedia('(min-width: 62rem)');
+  const canHover = matchMedia('(hover: hover)');
+
+  function setDrop(item: HTMLElement, open: boolean) {
+    item.toggleAttribute('data-open', open);
+    item.querySelector('[data-drop-button]')?.setAttribute('aria-expanded', String(open));
+  }
+  const closeDrops = (except?: Element | null) =>
+    document.querySelectorAll<HTMLElement>('[data-drop][data-open]').forEach((item) => item !== except && setDrop(item, false));
+
+  function setMenu(open: boolean) {
+    const header = document.querySelector<HTMLElement>('[data-header]');
+    const button = header?.querySelector<HTMLElement>('[data-menu-button]');
+    if (!header || !button) return;
+    header.toggleAttribute('data-menu-open', open);
+    button.setAttribute('aria-expanded', String(open));
+    button.querySelector('[data-menu-label]')!.textContent = open ? 'Close' : 'Menu';
+    document.querySelectorAll('main, footer').forEach((el) => el.toggleAttribute('inert', open));
+    lockScroll(open);
+  }
+  const menuOpen = () => document.querySelector('[data-header]')?.hasAttribute('data-menu-open') ?? false;
+
+  document.addEventListener('click', (event) => {
+    const target = event.target as Element;
+    if (target.closest('[data-menu-button]')) return setMenu(!menuOpen());
+    const button = target.closest('[data-drop-button]');
+    const item = target.closest<HTMLElement>('[data-drop]');
+    if (button && item) setDrop(item, button.getAttribute('aria-expanded') !== 'true');
+    closeDrops(item);
+    if (menuOpen() && target.closest('[data-nav] a')) setMenu(false);
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    const open = document.querySelector<HTMLElement>('[data-drop][data-open]');
+    if (open) {
+      if (open.contains(document.activeElement)) open.querySelector<HTMLElement>('[data-drop-button]')?.focus();
+      closeDrops();
+    } else if (menuOpen()) {
+      setMenu(false);
+      document.querySelector<HTMLElement>('[data-menu-button]')?.focus();
+    }
+  });
+
+  const onScroll = () => {
+    const header = document.querySelector<HTMLElement>('[data-header]');
+    header?.toggleAttribute('data-scrolled', scrollY > 24);
+    header?.toggleAttribute('data-day', [...document.querySelectorAll('[data-ground="light"]')].some((el) => { const r = el.getBoundingClientRect(); return r.top < 10 && r.bottom > 60; }));
+    header?.style.setProperty('--progress', String(Math.min(1, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight))));
+  };
+  addEventListener('scroll', onScroll, { passive: true });
+  wide.addEventListener('change', () => { setMenu(false); closeDrops(); });
+
+  document.addEventListener('astro:page-load', () => {
+    onScroll();
+    document.querySelectorAll<HTMLElement>('[data-drop]').forEach((item) => {
+      item.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && canHover.matches && wide.matches && setDrop(item, true));
+      item.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && wide.matches && setDrop(item, false));
+      item.addEventListener('focusout', (e) => wide.matches && !item.contains(e.relatedTarget as Node | null) && setDrop(item, false));
+    });
+  });
+</script>

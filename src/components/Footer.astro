@@ -1,0 +1,80 @@
+---
+import { link } from '../lib/link';
+import Logo from './Logo.astro';
+import { contactDetails, nav, site } from '../data/site';
+
+const groups = nav.filter((item) => item.children);
+const rest = nav.filter((item) => !item.children);
+---
+
+<footer class="footer" data-footer>
+  <div class="top">
+    <a class="brand" href={link('/')} aria-label={`${site.name} home`}><Logo size="footer" /></a>
+    <p class="slogan" data-quiet data-reveal>{site.slogan}</p>
+  </div>
+
+  <nav class="columns" aria-label="Footer" data-quiet>
+    {
+      groups.map((group) => (
+        <div>
+          <a class="head" href={link(group.href)}>{group.label}</a>
+          <ul>{group.children!.map((child) => <li><a href={link(child.href)}>{child.label}</a></li>)}</ul>
+        </div>
+      ))
+    }
+    <div>
+      <p class="head">{site.name}</p>
+      <ul>{rest.map((item) => <li><a href={link(item.href)}>{item.label}</a></li>)}</ul>
+    </div>
+    <div>
+      <p class="head">Reach us</p>
+      <ul>{contactDetails.map((detail) => <li class="placeholder">{detail.value}</li>)}</ul>
+    </div>
+  </nav>
+
+  <div class="base" data-quiet>
+    <p>© {new Date().getFullYear()} {site.name}</p>
+    <button class="switch" type="button" role="switch" aria-checked="false" data-motion-switch>
+      <span>Reduce motion</span>
+      <span class="track" aria-hidden="true"></span>
+    </button>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    position: relative;
+    z-index: var(--z-content);
+    padding: var(--s7) var(--gutter) var(--s4);
+    border-top: 1px solid var(--line);
+    display: grid;
+    gap: var(--s6);
+    font-size: var(--size-small);
+  }
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s4); }
+  .slogan { font-size: var(--size-heading); font-weight: var(--weight-display); line-height: 1.15; letter-spacing: -0.02em; max-width: 18ch; }
+  .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--s5) var(--s4); }
+  .head { display: inline-block; font-weight: var(--weight-strong); color: var(--turquoise); padding: var(--s1) 0; }
+  li a { display: inline-block; padding: var(--s1) 0; background: linear-gradient(var(--turquoise), var(--turquoise)) left 85% / 0 1px no-repeat; transition: background-size var(--t-ui) var(--ease-settle); }
+  li a:hover { background-size: 100% 1px; }
+  .placeholder { padding: var(--s1) 0; color: var(--turquoise-25); }
+  .base { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); padding-top: var(--s4); border-top: 1px solid var(--line-soft); }
+  .switch { display: inline-flex; align-items: center; gap: var(--s3); min-height: 2.75rem; }
+  .track { width: 2.75rem; height: 1.5rem; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--turquoise); padding: 0.25rem; transition: background-color var(--t-react); }
+  .track::before { content: ''; display: block; width: 1rem; height: 1rem; border-radius: 50%; background: var(--turquoise); transition: transform var(--t-ui) var(--ease-settle), background-color var(--t-react); }
+  .switch[aria-checked='true'] .track { background: var(--turquoise); }
+  .switch[aria-checked='true'] .track::before { transform: translateX(1.25rem); background: var(--black); }
+</style>
+
+<script>
+  import { isReduced, setReduced } from '../motion/preference';
+
+  const sync = () =>
+    document.querySelectorAll('[data-motion-switch]').forEach((el) => el.setAttribute('aria-checked', String(isReduced())));
+
+  document.addEventListener('click', (event) => {
+    if ((event.target as Element).closest('[data-motion-switch]')) setReduced(!isReduced());
+  });
+  document.addEventListener('astro:page-load', sync);
+  document.addEventListener('motion:change', sync);
+</script>

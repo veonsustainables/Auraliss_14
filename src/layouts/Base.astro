@@ -1,0 +1,93 @@
+---
+import { link } from '../lib/link';
+import '@fontsource-variable/geologica/shrp.css';
+import font from '@fontsource-variable/geologica/files/geologica-latin-shrp-normal.woff2?url';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import { ClientRouter } from 'astro:transitions';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Stage from '../components/Stage.astro';
+import Loader from '../components/Loader.astro';
+import { site } from '../data/site';
+
+interface Props {
+  title: string;
+  /** Chooses the scroll sequence in src/motion/pages. */
+  page: string;
+  description?: string;
+  /** The file that holds this page's draft copy. Shown as a small note while developing, never in the built site. */
+  draft?: string;
+}
+const { title, page, description = site.description, draft } = Astro.props;
+const fullTitle = title === site.name ? `${site.name}: ${site.slogan}` : `${title} | ${site.name}`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" href={link('/favicon.svg')} type="image/svg+xml" />
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+    <ClientRouter fallback="swap" />
+    <script is:inline define:vars={{ home: import.meta.env.BASE_URL.replace(/\/$/, '') }}>
+      (() => {
+        const apply = () => {
+          const root = document.documentElement;
+          let choice = null;
+          try { choice = localStorage.getItem('auraliss-motion'); } catch {}
+          const system = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduce' : 'full';
+          root.dataset.motion = choice || system;
+          root.classList.add('js');
+        };
+        apply();
+        if (!window.__aurMotion) {
+          // The browser's own page transition takes a snapshot, which would freeze the background for a moment.
+          // Astro then swaps the page itself, and src/motion/site.ts animates the change.
+          document.startViewTransition = undefined;
+          const root = document.documentElement;
+          if (root.dataset.motion === 'full') {
+            root.classList.add('stage-wait');
+            if (location.pathname.replace(/\/$/, '') === home) root.classList.add('loading');
+          }
+          window.__aurMotion = true;
+          let kept = '';
+          document.addEventListener('astro:before-swap', () => { kept = root.className; });
+          document.addEventListener('astro:after-swap', () => { root.className = kept; apply(); });
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip button" href="#main">Skip to content</a>
+    <Stage />
+    {page === 'home' && <Loader />}
+    <Header />
+    <main id="main" tabindex="-1" data-page={page}><slot /></main>
+    <Footer />
+    {import.meta.env.DEV && draft && <p class="draft-note">Draft copy: {draft}</p>}
+    <div class="cursor" data-cursor transition:persist="cursor" aria-hidden="true"></div>
+    <script>
+      import '../motion/site';
+    </script>
+  </body>
+</html>
+
+<style>
+  .draft-note {
+    position: relative;
+    z-index: var(--z-content);
+    max-width: none;
+    padding: var(--s3) var(--gutter);
+    border-top: 1px dashed var(--turquoise);
+    color: var(--turquoise-25);
+    font-size: var(--size-small);
+  }
+</style>

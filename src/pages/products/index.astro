@@ -1,0 +1,82 @@
+---
+import { link } from '../../lib/link';
+import Base from '../../layouts/Base.astro';
+import Closing from '../../components/Closing.astro';
+import Mark from '../../components/Mark.astro';
+import { pages } from '../../data/pages';
+import { products } from '../../data/products';
+const { ayam, zyren } = products;
+---
+
+<Base title={pages.products.title} description={pages.products.summary} page="products" draft="src/data/pages.ts and src/data/products.ts">
+  <!-- An empty floor and a low light. Nobody is here yet. -->
+  <section class="open" data-scene="dusk">
+    <h1 class="huge" data-reveal data-quiet>{pages.products.headline}</h1>
+    <p class="lead" data-rise="0.4">{pages.products.summary}</p>
+  </section>
+
+  <section class="meet" data-scene="studioLeft">
+    <Mark actor="ayam" class="ayam" enter="walk-left" ask={{ yaw: 34, ears: 0.9, pace: 0.8 }} describe />
+    <div class="words">
+      <h2 class="name" data-reveal="0.5">{ayam.name}</h2>
+      <p class="role" data-rise="0.7">{ayam.role}</p>
+      <p class="lead" data-rise="0.8">{ayam.text}</p>
+      <div data-rise="0.95"><a class="button button--line" href={link(ayam.href)}>{ayam.label}</a></div>
+    </div>
+  </section>
+
+  <section class="meet meet--right" data-scene="studio">
+    <div class="words">
+      <h2 class="name" data-reveal="0.5">{zyren.name}</h2>
+      <p class="role" data-rise="0.7">{zyren.role}</p>
+      <p class="lead" data-rise="0.8">{zyren.text}</p>
+      <div data-rise="0.95"><a class="button button--line" href={link(zyren.href)}>{zyren.label}</a></div>
+    </div>
+    <Mark actor="zyren" class="zyren" enter="descend" ask={{ yaw: -20 }} describe />
+  </section>
+
+  <section class="section gap" data-scene="still"><h2 class="title" data-reveal>{products.pairTitle}</h2></section>
+
+  <section class="shot pair" data-scene="studio">
+    <div class="shot__view"><div class="shot__hold" data-hold>
+      <Mark actor="zyren" class="both-z" ask={{ yaw: -18 }} />
+      <Mark actor="ayam" class="both-a" enter="walk-right" ask={{ yaw: -30 }} />
+    </div></div>
+    <ol class="shot__text" data-steps>
+      {products.pair.map((row) => (
+        <li class="step" data-cue={JSON.stringify(row.cue)}><h3>{row.task}</h3><p class="lead">{row.ayam}</p><p class="lead">{row.zyren}</p></li>
+      ))}
+    </ol>
+  </section>
+
+  <Closing {...products.call} href='/contact' />
+</Base>
+
+<style>
+  .open { min-height: 108svh; padding: calc(var(--header-h) + var(--s7)) var(--gutter) var(--s8); display: grid; align-content: center; gap: var(--s5); }
+  .open h1 { max-width: 9ch; }
+  .meet { position: relative; min-height: 130svh; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: var(--s5); align-items: center; padding: var(--s7) var(--gutter); }
+  .meet--right { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+  .ayam { height: min(78svh, 58rem); }
+  .zyren { height: min(92svh, 70rem); }
+  .words { display: grid; gap: var(--s3); justify-items: start; }
+  .name { font-size: min(calc(var(--size-hero) * 1.15), 19svh); line-height: 0.92; letter-spacing: -0.045em; margin-left: -0.04em; }
+  .role { font-size: var(--size-heading); font-weight: var(--weight-display); color: var(--turquoise); }
+  .words .lead { max-width: 26rem; margin: var(--s2) 0 var(--s3); }
+  .gap { padding-bottom: var(--s6); }
+  .shot__hold { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); align-items: end; padding-bottom: 11svh; }
+  .both-z { height: min(76svh, 58rem); margin-bottom: 4svh; }
+  .both-a { height: min(38svh, 30rem); }
+  .step h3 { font-size: var(--size-title); max-width: 12ch; }
+  .pair .lead { max-width: 24rem; }
+  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
+    .open { min-height: 92svh; }
+    .meet, .meet--right { grid-template-columns: minmax(0, 1fr); align-content: center; min-height: 112svh; }
+    .ayam { height: 40svh; }
+    .zyren { height: 52svh; order: -1; }
+    .name { font-size: min(22vw, 12svh); }
+    .shot__hold { align-items: start; padding: calc(var(--header-h) + 1svh) var(--gutter) 0; }
+    .both-z { height: 44svh; margin: 0; }
+    .both-a { height: 25svh; margin-top: 21svh; }
+  }
+</style>

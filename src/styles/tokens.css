@@ -1,0 +1,74 @@
+/* AURALISS design tokens. Colours are the seven brand values and their transparency, nothing else. */
+:root {
+  --turquoise: #2cddcb;
+  --turquoise-75: #61e6d8;
+  --turquoise-50: #96eee5;
+  --turquoise-25: #caf7f2;
+  --turquoise-10: #eafcfa;
+  --black: #000000;
+  --white: #ffffff;
+
+  /* Roles. [data-ground='light'] swaps them. */
+  --ground: var(--black);
+  --text: var(--white);
+  --text-soft: var(--turquoise-25);
+  --accent: var(--turquoise);
+  --line: rgb(44 221 203 / 0.28);
+  --line-soft: rgb(44 221 203 / 0.14);
+  --line-strong: rgb(44 221 203 / 0.6);
+  --glass: rgb(0 0 0 / 0.84);
+  --panel: rgb(0 0 0 / 0.62);
+  --edge: var(--turquoise);
+  --focus: var(--turquoise);
+
+  /* Type */
+  --font: 'Geologica Variable', system-ui, sans-serif;
+  --size-hero: clamp(2.75rem, 1.2rem + 6.9vw, 10.5rem);
+  --size-title: clamp(2rem, 1.35rem + 2.9vw, 5.5rem);
+  --size-heading: clamp(1.5rem, 1.2rem + 1.3vw, 2.75rem);
+  --size-lead: clamp(1.125rem, 1.02rem + 0.45vw, 1.625rem);
+  --size-body: clamp(1.0625rem, 1.02rem + 0.18vw, 1.25rem);
+  --size-small: clamp(0.9375rem, 0.92rem + 0.08vw, 1.0625rem);
+  --weight-display: 180;
+  --weight-body: 300;
+  --weight-strong: 500;
+
+  /* Space */
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 1rem;
+  --s4: 1.5rem;
+  --s5: 2.5rem;
+  --s6: 4rem;
+  --s7: 6.5rem;
+  --s8: 10.5rem;
+  --gutter: max(clamp(1.25rem, 4vw, 6.5rem), env(safe-area-inset-left), env(safe-area-inset-right));
+  --space-section: max(var(--s8), 21svh);
+  --header-h: 5rem;
+
+  /* Motion. Keep in step with src/motion/tokens.ts */
+  --t-react: 0.2s;
+  --t-ui: 0.6s;
+  --t-reveal: 1.25s;
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Layers */
+  --z-stage: 0;
+  --z-content: 1;
+  --z-header: 10;
+  --z-skip: 20;
+  --z-loader: 30;
+  --z-cursor: 40;
+}
+
+[data-ground='light'] {
+  --ground: var(--turquoise-10);
+  --text: var(--black);
+  --text-soft: rgb(0 0 0 / 0.72);
+  --accent: var(--black);
+  --line: rgb(0 0 0 / 0.22);
+  --line-soft: rgb(0 0 0 / 0.1);
+  --focus: var(--black);
+  --panel: rgb(255 255 255 / 0.72);
+  --line-strong: rgb(0 0 0 / 0.5);
+}

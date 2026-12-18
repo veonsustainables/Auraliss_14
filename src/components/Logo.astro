@@ -1,0 +1,34 @@
+---
+/**
+ * Reads /public/logo.svg, or /public/logo.png if there is no SVG.
+ * Until one exists, the name is set in type at the same height. Always transparent.
+ */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { site } from '../data/site';
+
+interface Props {
+  size?: 'header' | 'footer' | 'loader';
+}
+const { size = 'header' } = Astro.props;
+const file = ['logo.svg', 'logo.png'].find((name) => existsSync(join(process.cwd(), 'public', name)));
+---
+
+<span class:list={['logo', `logo--${size}`]} translate="no">
+  {file ? <img src={`/${file}`} alt={site.name} /> : <span class="word">{site.name}</span>}
+</span>
+
+<style>
+  .logo { display: inline-flex; align-items: center; height: var(--h); }
+  .logo--header { --h: 2.25rem; }
+  .logo--footer { --h: 3.5rem; }
+  .logo--loader { --h: 6rem; }
+  img { height: 100%; width: auto; max-width: 16rem; object-fit: contain; }
+  .word {
+    font-size: calc(var(--h) * 0.6);
+    font-weight: 400;
+    font-variation-settings: 'SHRP' 100;
+    letter-spacing: 0.08em;
+    line-height: 1;
+  }
+</style>

@@ -1,0 +1,98 @@
+---
+import Base from '../layouts/Base.astro';
+import Mark from '../components/Mark.astro';
+import { pages } from '../data/pages';
+import { contact } from '../data/contact';
+import { contactDetails } from '../data/site';
+const f = contact.fields;
+---
+
+<Base title={pages.contact.title} description={pages.contact.summary} page="contact" draft="src/data/pages.ts, src/data/contact.ts and src/data/site.ts">
+  <section class="contact" data-scene="dusk" data-air='{"auraX":-0.5,"power":0.8}'>
+    <div class="side">
+      <h1 data-reveal data-quiet>{pages.contact.headline}</h1>
+      <p class="summary" data-rise="0.3">{pages.contact.summary}</p>
+      <!-- They watch the field you are filling in, and answer when you send. -->
+      <div class="pair">
+        <Mark actor="zyren" class="zyren" enter="descend" ask={{ yaw: 26 }} describe />
+        <Mark actor="ayam" class="ayam" ask={{ yaw: 44, sit: 1, ears: 0.8 }} describe />
+      </div>
+    </div>
+
+    <div class="desk">
+      <form class="card" novalidate data-rise="0.35" data-contact-form data-done={contact.done} data-fix={contact.fix}>
+        <p class="notice">{contact.notice}</p>
+        <p class="result" role="status" tabindex="-1" data-result></p>
+        <div class="field" data-field>
+          <label for="name">{f.name.label}</label>
+          <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-error" data-error={f.name.error} />
+          <p class="error" id="name-error"></p>
+        </div>
+        <div class="field" data-field>
+          <label for="email">{f.email.label}</label>
+          <input id="email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" required aria-describedby="email-error" data-error={f.email.error} />
+          <p class="error" id="email-error"></p>
+        </div>
+        <div class="field" data-field>
+          <label for="company">{f.company.label} <span>({f.company.optional})</span></label>
+          <input id="company" name="company" type="text" autocomplete="organization" />
+        </div>
+        <div class="field" data-field>
+          <label for="topic">{f.topic.label}</label>
+          <select id="topic" name="topic">{f.topic.options.map((o) => <option>{o}</option>)}</select>
+        </div>
+        <div class="field wide" data-field>
+          <label for="message">{f.message.label}</label>
+          <textarea id="message" name="message" rows="4" required aria-describedby="message-error" data-error={f.message.error}></textarea>
+          <p class="error" id="message-error"></p>
+        </div>
+        <button class="button" type="submit">{contact.send}</button>
+      </form>
+      <dl data-rise>{contactDetails.map((d) => <div><dt>{d.label}</dt><dd>{d.value}</dd></div>)}</dl>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .contact { min-height: 100svh; padding: 0 var(--gutter); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: var(--s6); }
+  .side { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: var(--s4); align-self: start; position: sticky; top: 0; height: 100svh; padding: calc(var(--header-h) + var(--s5)) 0 7svh; }
+  h1 { font-size: min(calc(var(--size-hero) * 0.72), 11svh); line-height: 1; max-width: 11ch; letter-spacing: -0.035em; }
+  .summary { font-size: var(--size-lead); line-height: 1.45; color: var(--text-soft); max-width: 26rem; }
+  .pair { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); align-items: end; }
+  .zyren { height: min(52svh, 42rem); margin-bottom: 2svh; }
+  .ayam { height: min(29svh, 24rem); }
+  .desk { padding: calc(var(--header-h) + var(--s5)) 0 var(--s7); display: grid; gap: var(--s5); align-content: start; }
+  dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); font-size: var(--size-small); }
+  dt { color: var(--turquoise); }
+  dd { margin: 0; color: var(--text-soft); line-height: 1.45; }
+  form { padding: clamp(var(--s4), 2.6vw, var(--s5)); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4); align-items: start; background: rgb(0 0 0 / 0.9); }
+  .notice, .result, .wide, form .button { grid-column: 1 / 3; }
+  .notice { color: var(--turquoise-25); padding-left: var(--s3); border-left: 2px solid var(--turquoise); line-height: 1.45; }
+  .result { display: none; line-height: 1.45; padding: var(--s3); background: var(--turquoise); color: var(--black); border-radius: 0.25rem 1rem 0.25rem 1rem; }
+  .result[data-show] { display: block; }
+  .field { display: grid; gap: var(--s2); position: relative; }
+  label { font-weight: var(--weight-strong); }
+  label span { font-weight: var(--weight-body); color: var(--text-soft); }
+  input, select, textarea { width: 100%; min-width: 0; min-height: 3rem; padding: 0.6rem 0.9rem; border: 0; border-radius: 0.25rem 0.75rem 0.25rem 0.75rem; background: rgb(44 221 203 / 0.08); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--white); transition: box-shadow var(--t-react), background-color var(--t-react); }
+  textarea { resize: vertical; min-height: 7rem; line-height: 1.5; }
+  select { appearance: none; padding-right: 2.5rem; text-overflow: ellipsis; background-image: linear-gradient(45deg, transparent 50%, var(--turquoise) 50%), linear-gradient(-45deg, transparent 50%, var(--turquoise) 50%); background-size: 0.4rem 0.4rem; background-position: right 1.3rem center, right 0.9rem center; background-repeat: no-repeat; }
+  option { background: var(--black); color: var(--white); }
+  input:hover, select:hover, textarea:hover { background-color: rgb(44 221 203 / 0.14); }
+  :is(input, select, textarea):focus-visible { outline: 2px solid var(--turquoise); outline-offset: 2px; }
+  .error { display: none; font-size: var(--size-small); line-height: 1.4; color: var(--white); }
+  .error::before { content: ''; display: inline-block; width: 0.6rem; height: 0.6rem; margin-right: 0.5rem; background: var(--turquoise); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+  .field[data-invalid] .error { display: block; }
+  .field[data-invalid] :is(input, textarea) { box-shadow: inset 0 0 0 2px var(--white); }
+  form .button { justify-self: start; }
+  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
+    .contact { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .side { position: static; height: auto; grid-template-rows: auto; padding-bottom: 0; }
+    .zyren { height: 38svh; }
+    .ayam { height: 22svh; }
+    h1 { font-size: min(12vw, 8svh); }
+    .desk { padding-top: var(--s4); }
+    form { grid-template-columns: minmax(0, 1fr); padding: var(--s4); }
+    .notice, .result, .wide, form .button { grid-column: 1; }
+    dl { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

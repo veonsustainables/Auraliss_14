@@ -1,0 +1,159 @@
+---
+import { link } from '../lib/link';
+import Base from '../layouts/Base.astro';
+import Closing from '../components/Closing.astro';
+import Mark from '../components/Mark.astro';
+import { pages } from '../data/pages';
+import { agents } from '../data/agents';
+const { kiln, murmur, workspace: w, together } = agents;
+const points = [22, 24, 21, 23, 22, 24, 23, 22, 37, 41, 39, 42, 40, 41];
+const line = points.map((v, i) => `${i ? 'L' : 'M'}${(i / (points.length - 1)) * 400} ${120 - v * 2.1}`).join('');
+---
+
+<Base title={pages.agents.title} description={pages.agents.summary} page="agents" draft="src/data/pages.ts and src/data/agents.ts">
+  <section class="open" data-scene="silk">
+    <div class="words"><h1 class="huge" data-reveal data-quiet>{pages.agents.headline}</h1><p class="lead" data-rise="0.4">{pages.agents.summary}</p></div>
+    <div class="two"><Mark actor="kiln" describe /><Mark actor="murmur" describe /></div>
+  </section>
+
+  <section class="shot shot--left" data-scene="silk" data-air='{"auraX":-0.4,"power":0.4,"floor":0.5,"horizon":-0.34,"silk":0.35}'>
+    <div class="shot__view"><div class="shot__hold" data-hold><Mark actor="kiln" class="one" /></div></div>
+    <div class="shot__text" data-steps>
+      <div data-cue='{"kiln":{"shape":0,"speed":1}}'><h2 class="name" data-reveal>{kiln.name}</h2><p class="role" data-rise="0.2">{kiln.role}</p><p class="lead" data-rise="0.3">{kiln.text}</p></div>
+      {kiln.steps.map((s) => <div class="step" data-cue={JSON.stringify(s.cue)}><h3>{s.title}</h3><p class="lead">{s.text}</p></div>)}
+    </div>
+  </section>
+
+  <section class="shot" data-scene="silk" data-air='{"auraX":0.4,"power":0.3,"silk":0.6}'>
+    <div class="shot__view"><div class="shot__hold" data-hold><Mark actor="murmur" class="one" /></div></div>
+    <div class="shot__text" data-steps>
+      <div data-cue='{"murmur":{"shape":0,"focus":0,"speed":1}}'><h2 class="name" data-reveal>{murmur.name}</h2><p class="role" data-rise="0.2">{murmur.role}</p><p class="lead" data-rise="0.3">{murmur.text}</p></div>
+      {murmur.steps.map((s) => <div class="step" data-cue={JSON.stringify(s.cue)}><h3>{s.title}</h3><p class="lead">{s.text}</p></div>)}
+    </div>
+  </section>
+
+  <section class="section space" data-scene="still" data-space>
+    <div class="head"><h2 class="title" data-reveal>{w.title}</h2><p data-rise>{w.note}</p></div>
+    <div class="desk">
+      <Mark actor="kiln" class="side" />
+      <div class="panel card" data-rise data-panel data-agent="kiln">
+        <div class="tabs" role="tablist" aria-label="Choose an agent">
+          <button role="tab" id="tab-kiln" aria-controls="ask-kiln" aria-selected="true" data-tab="kiln" type="button">{kiln.name}</button>
+          <button role="tab" id="tab-murmur" aria-controls="ask-murmur" aria-selected="false" tabindex="-1" data-tab="murmur" type="button">{murmur.name}</button>
+        </div>
+        {([['kiln', w.kiln], ['murmur', w.murmur]] as const).map(([who, part]) => (
+          <div class="asks" role="tabpanel" id={`ask-${who}`} aria-labelledby={`tab-${who}`} hidden={who !== 'kiln'} data-asks={who}>
+            <p>{part.prompt}</p>
+            <ul>{part.requests.map((r) => <li><button type="button" data-ask={r.id} data-plan={JSON.stringify('plan' in r ? r.plan : [])}>{r.ask}</button></li>)}</ul>
+          </div>
+        ))}
+        <div class="result" aria-live="polite" data-result><p class="empty" data-empty>Choose a request. The answer appears here.</p></div>
+      </div>
+      <Mark actor="murmur" class="side" />
+    </div>
+
+    <template data-for="counter"><div class="tool" data-tool="counter"><p class="tool-title">Stops on line 2</p><p class="big"><span data-total>0</span></p><div class="taps">{w.reasons.map((r) => <button type="button" data-tap={r}><span>{r}</span><b data-count>0</b><i></i></button>)}</div><button type="button" class="undo" data-undo disabled>Undo the last one</button></div></template>
+    <template data-for="handover"><div class="tool" data-tool="handover"><p class="tool-title">Night shift handover</p><div class="checks">{w.checks.map((c, i) => <label><input type="checkbox" id={`check-${i}`} /><span>{c}</span></label>)}</div><button type="button" class="button" data-handover disabled>Hand over</button><p data-said role="status"></p></div></template>
+    <template data-for="warm"><div class="tool" data-tool="warm"><p class="tool-title">Press temperature</p><p class="big"><span data-now>62</span> °C</p><svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path data-limit-line d="M0 40H400"></path><path data-trace d=""></path></svg><label class="limit">Warn me above <output data-limit-value>70 °C</output><input type="range" min="58" max="80" value="70" data-limit /></label><p data-said role="status">Below the limit. No warning.</p></div></template>
+    <template data-for="changed"><div class="answer"><p class="say">{w.changed.answer}</p><svg viewBox="0 0 400 120" role="img" aria-label="Seconds per part at station 3 through the day. The line steps up at 10:40."><path d={line}></path><circle cx={(8 / 13) * 400} cy={120 - 37 * 2.1} r="6"></circle></svg><p class="basis">{w.changed.more}</p></div></template>
+    <template data-for="stopped"><div class="answer"><p class="say">{w.stopped.answer}</p><ol class="events">{w.stopped.events.map(([at, what]) => <li><time>{at}</time><span>{what}</span></li>)}</ol></div></template>
+    <template data-for="tomorrow"><div class="answer"><p class="say">{w.tomorrow.answer}</p><ol class="ranked">{w.tomorrow.items.map(([what, why]) => <li><b>{what}</b><span>{why}</span></li>)}</ol></div></template>
+  </section>
+
+  <section class="section together" data-ground="light" data-scene="day">
+    <h2 class="title" data-reveal>{together.title}</h2>
+    <ol data-rise="children">{together.steps.map((s) => <li><b>{s.who}</b> {s.text}</li>)}</ol>
+  </section>
+
+  <Closing {...agents.call} href='/contact' />
+</Base>
+
+<style>
+  .open { min-height: 128svh; padding: calc(var(--header-h) + 7svh) var(--gutter) var(--s7); display: grid; gap: var(--s4); align-content: start; }
+  .open .words { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: var(--s5); align-items: end; }
+  .open h1 { max-width: 13ch; font-size: min(var(--size-hero), 13svh); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 6vw; }
+  .two > :global(.mark) { height: min(58svh, 44rem); }
+  .shot__hold { display: grid; align-content: center; padding-top: 4svh; }
+  .one { height: min(72svh, 54rem); }
+  .name { font-size: min(calc(var(--size-hero) * 1.15), 19svh); line-height: 0.92; letter-spacing: -0.045em; max-width: none; }
+  .role { font-size: var(--size-heading); font-weight: var(--weight-display); color: var(--turquoise); }
+  .step h3 { font-size: var(--size-title); max-width: 12ch; }
+
+  .space { padding-inline: max(var(--gutter), 2vw); }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s4); margin-bottom: var(--s5); }
+  .head p { color: var(--text-soft); max-width: 24rem; line-height: 1.45; }
+  .desk { display: grid; grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr) minmax(0, 0.42fr); align-items: center; gap: var(--s4); }
+  .side { height: min(44svh, 30rem); }
+  .panel { padding: clamp(var(--s4), 2.4vw, var(--s5)); display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: var(--s4) var(--s5); align-content: start; min-height: 34rem; }
+  .tabs { grid-column: 1 / 3; display: flex; gap: var(--s4); border-bottom: 1px solid var(--line); }
+  .tabs button { padding: var(--s2) 0 var(--s3); font-size: var(--size-heading); font-weight: var(--weight-display); letter-spacing: -0.02em; color: var(--text-soft); border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color var(--t-react), border-color var(--t-react); }
+  .tabs [aria-selected='true'] { color: var(--white); border-color: var(--turquoise); }
+  .asks > p { color: var(--text-soft); margin-bottom: var(--s3); }
+  .asks li button { width: 100%; text-align: left; padding: var(--s3) 0; border-top: 1px solid var(--line); line-height: 1.4; transition: color var(--t-react), padding var(--t-ui) var(--ease-settle); }
+  .asks li:last-child button { border-bottom: 1px solid var(--line); }
+  @media (hover: hover) { .asks li button:hover { color: var(--turquoise-50); padding-left: var(--s3); } }
+  .asks [aria-pressed='true'] { color: var(--turquoise); }
+  .result { display: grid; align-content: start; min-height: 22rem; }
+  .empty { color: var(--text-soft); align-self: center; justify-self: center; text-align: center; max-width: 16rem; }
+
+  /* Filled in by src/motion/pages/agents.ts. */
+  .result :global(.plan) { display: grid; gap: var(--s3); }
+  .result :global(.plan li) { display: flex; gap: var(--s3); align-items: center; color: var(--text-soft); opacity: 0.4; transition: opacity var(--t-ui), color var(--t-ui); }
+  .result :global(.plan li::before) { content: ''; flex: none; width: 0.75rem; height: 0.75rem; border-radius: 0.15rem; box-shadow: inset 0 0 0 1px var(--turquoise); transition: background-color var(--t-ui), transform var(--t-ui) var(--ease-settle); }
+  .result :global(.plan li[data-done]) { opacity: 1; color: var(--white); }
+  .result :global(.plan li[data-done]::before) { background: var(--turquoise); transform: rotate(90deg); }
+  .result :global(.tool), .result :global(.answer) { display: grid; gap: var(--s4); align-content: start; }
+  .result :global(.tool-title) { font-weight: var(--weight-strong); }
+  .result :global(.big) { font-size: var(--size-title); font-weight: 100; line-height: 1; font-variant-numeric: tabular-nums; }
+  .result :global(.taps) { display: grid; gap: var(--s2); }
+  .result :global(.taps button) { position: relative; display: flex; justify-content: space-between; padding: var(--s3); border-radius: 0.2rem 0.8rem 0.2rem 0.8rem; box-shadow: inset 0 0 0 1px var(--line); overflow: clip; isolation: isolate; }
+  .result :global(.taps i) { position: absolute; inset: 0; z-index: -1; background: rgb(44 221 203 / 0.22); transform: scaleX(var(--part, 0)); transform-origin: left; transition: transform var(--t-ui) var(--ease-settle); }
+  .result :global(.taps b) { font-variant-numeric: tabular-nums; }
+  .result :global(.undo) { justify-self: start; min-height: 2.75rem; color: var(--turquoise); text-decoration: underline; text-underline-offset: 0.3em; }
+  .result :global(.undo:disabled) { color: var(--text-soft); opacity: 0.5; cursor: default; }
+  .result :global(.checks) { display: grid; }
+  .result :global(.checks label) { display: flex; gap: var(--s3); align-items: center; min-height: 2.9rem; border-top: 1px solid var(--line-soft); cursor: pointer; line-height: 1.35; }
+  .result :global(input[type='checkbox']) { flex: none; appearance: none; width: 1.35rem; height: 1.35rem; border-radius: 0.2rem; box-shadow: inset 0 0 0 1px var(--turquoise); cursor: pointer; }
+  .result :global(input[type='checkbox']:checked) { background: var(--turquoise) linear-gradient(var(--black), var(--black)) center / 0.6rem 0.6rem no-repeat; }
+  .result :global(.button) { justify-self: start; }
+  .result :global(.button:disabled) { background: rgb(44 221 203 / 0.22); color: var(--text-soft); cursor: default; }
+  .result :global(svg) { width: 100%; height: 7.5rem; overflow: visible; }
+  .result :global(svg path) { fill: none; stroke: var(--turquoise); stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .result :global(svg circle) { fill: var(--white); }
+  .result :global([data-limit-line]) { stroke: var(--white); stroke-dasharray: 4 5; stroke-width: 1; }
+  .result :global(.limit) { display: grid; grid-template-columns: 1fr auto; gap: var(--s2); }
+  .result :global(.limit input) { grid-column: 1 / 3; width: 100%; accent-color: var(--turquoise); height: 2.75rem; cursor: pointer; }
+  .result :global(output) { color: var(--turquoise); font-variant-numeric: tabular-nums; }
+  .result :global([data-hot]) { color: var(--black); background: var(--turquoise); padding: var(--s2) var(--s3); border-radius: 0.2rem 0.8rem 0.2rem 0.8rem; justify-self: start; }
+  .result :global(.say) { font-size: calc(var(--size-heading) * 0.86); font-weight: var(--weight-display); line-height: 1.25; letter-spacing: -0.015em; }
+  .result :global(.basis) { color: var(--text-soft); line-height: 1.45; }
+  .result :global(.events li) { display: grid; grid-template-columns: 4rem 1fr; padding: var(--s2) 0; border-top: 1px solid var(--line-soft); }
+  .result :global(.events time) { color: var(--turquoise); font-variant-numeric: tabular-nums; }
+  .result :global(.ranked li) { display: grid; gap: 0.1rem; padding: var(--s3) 0; border-top: 1px solid var(--line-soft); line-height: 1.4; }
+  .result :global(.ranked span) { color: var(--text-soft); }
+
+  .together { display: grid; gap: var(--s6); }
+  .together ol { display: grid; gap: var(--s4); }
+  .together li { font-size: clamp(1.6rem, 1rem + 2.2vw, 4rem); font-weight: var(--weight-display); letter-spacing: -0.025em; line-height: 1.15; max-width: 26ch; }
+  .together li:nth-child(2) { justify-self: center; }
+  .together li:nth-child(3) { justify-self: end; }
+  .together b { font-weight: var(--weight-strong); }
+
+  @media (max-width: 75rem) { .desk { grid-template-columns: 1fr 1fr; } .panel { grid-column: 1 / 3; grid-row: 2; } .side { height: 28svh; } }
+  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
+    .open { min-height: 108svh; padding-top: calc(var(--header-h) + var(--s4)); }
+    .open .words { grid-template-columns: 1fr; gap: var(--s4); }
+    .open h1 { font-size: min(12.4vw, 7svh); }
+    .two { gap: 0; }
+    .two > :global(.mark) { height: 34svh; }
+    .shot__hold { align-content: start; padding-top: calc(var(--header-h) + 1svh); }
+    .one { height: 42svh; }
+    .name { font-size: min(20vw, 11svh); }
+    .panel { grid-template-columns: minmax(0, 1fr); padding: var(--s4) var(--s3); min-height: 0; }
+    .result { min-height: 14rem; }
+    .tabs { grid-column: 1; }
+    .side { height: 22svh; }
+    .together li:nth-child(n) { justify-self: start; }
+  }
+</style>

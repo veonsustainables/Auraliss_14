@@ -1,0 +1,37 @@
+---
+import { link } from '../lib/link';
+/**
+ * An empty box that keeps room for a robot or a machine. The stage draws it there, so it never sits on top of text.
+ * Without the stage, a still picture is shown instead. `npm run stills` makes those pictures.
+ */
+import type { Direction } from '../stage/score';
+
+interface Props {
+  actor: 'zyren' | 'ayam' | 'motor' | 'twin' | 'cell' | 'kiln' | 'murmur';
+  class?: string;
+  id?: string;
+  /** How it comes in: here, walk-left, walk-right, descend. */
+  enter?: string;
+  /** Where it faces, how it stands and what it looks at. */
+  ask?: Direction;
+  /** Size against the height of the box. */
+  size?: number;
+  /** The still picture, when it is not the usual one. */
+  still?: string;
+  /** Describe it to screen readers. Use once for each actor on a page. */
+  describe?: boolean;
+  [attribute: string]: unknown;
+}
+const { actor, class: cls, id, enter = 'here', ask = {}, size, still, describe = false, ...rest } = Astro.props;
+const text = {
+  zyren: 'Zyren, a white robot that hovers inside a cloak of long floating blades, with a single line of light for eyes',
+  ayam: 'Ayam, a black four-legged robot with one large round lens, upright ears and a thin jointed tail',
+  motor: 'A gear motor', twin: 'A digital twin of the motor, drawn in light', cell: 'A white industrial arm over a conveyor, assembling a motor',
+  kiln: 'Kiln, an agent shown as a cube of small blocks that keeps rearranging itself', murmur: 'Murmur, an agent shown as a flock of small bright slivers moving as one',
+}[actor];
+---
+
+<div {...rest} id={id} class:list={['mark', cls]} data-actor={actor} data-ask={JSON.stringify(ask)} data-enter={enter} data-size={size}
+  role={describe ? 'img' : undefined} aria-label={describe ? text : undefined} aria-hidden={describe ? undefined : 'true'}>
+  <img src={link(`/stills/${still ?? actor}.webp`)} alt="" loading="lazy" decoding="async" width="900" height="900" />
+</div>

@@ -1,0 +1,58 @@
+---
+import { link } from '../../lib/link';
+import Base from '../../layouts/Base.astro';
+import Closing from '../../components/Closing.astro';
+import Mark from '../../components/Mark.astro';
+import { pages } from '../../data/pages';
+import { factory } from '../../data/services';
+---
+
+<Base title={pages.factoryAutomation.title} description={pages.factoryAutomation.summary} page="factory-automation" draft="src/data/pages.ts and src/data/services.ts">
+  <!-- One continuous shot of one machine being built. The words scroll, the arm works. -->
+  <section class="shot" data-scene="hall">
+    <div class="shot__view"><div class="shot__hold" data-hold><Mark actor="cell" class="cell" ask={{ yaw: -22, step: 0 }} describe /></div></div>
+    <div class="shot__text" data-steps>
+      <div data-cue='{"cell":{"step":0,"yaw":-22}}'>
+        <h1 class="huge" data-reveal data-quiet>{pages.factoryAutomation.headline}</h1>
+        <p class="lead" data-rise="0.4">{pages.factoryAutomation.summary}</p>
+        <div data-rise="0.55"><a class="button" href={link('/contact')}>Talk to us</a></div>
+      </div>
+      {factory.stations.map((s, i) => (
+        <div class="step" data-cue={JSON.stringify({ cell: { step: i, yaw: [-22, -10, 14, -4, -28][i] } })}>
+          <p class="count">Station {i + 1} of {factory.stations.length}</p><h2>{s.name}</h2><p class="lead">{s.text}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section" data-ground="light" data-scene="day">
+    <h2 class="title" data-reveal>{factory.connectTitle}</h2>
+    <dl class="rows list" data-rise="children">{factory.connect.map((c) => <div><dt>{c.name}</dt><dd>{c.text}</dd></div>)}</dl>
+  </section>
+
+  <section class="section" data-scene="still">
+    <h2 class="title" data-reveal>{factory.stepsTitle}</h2>
+    <ol class="steps" data-rise="children">{factory.steps.map((s, i) => <li><span>{i + 1}</span><h3>{s.name}</h3><p>{s.text}</p></li>)}</ol>
+  </section>
+
+  <Closing {...factory.call} href='/contact' />
+</Base>
+
+<style>
+  .shot__hold { display: grid; align-items: end; padding-bottom: 14svh; margin-right: calc(var(--gutter) * -0.6); }
+  .cell { height: min(74svh, 58rem); }
+  .shot h1 { max-width: 8ch; }
+  .count { color: var(--turquoise); }
+  .list { margin-top: var(--s6); }
+  .steps { margin-top: var(--s6); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s5) var(--s4); }
+  .steps li { display: grid; gap: var(--s2); align-content: start; }
+  .steps span { font-size: var(--size-title); font-weight: 100; line-height: 1; color: var(--turquoise); }
+  .steps h3 { font-size: var(--size-heading); margin-top: var(--s3); }
+  .steps p { color: var(--text-soft); line-height: 1.5; }
+  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
+    .shot__hold { align-items: start; padding: calc(var(--header-h) + 3svh) 0 0; margin: 0 calc(var(--gutter) * -0.5); }
+    .cell { height: 38svh; }
+    .shot h1 { font-size: min(13vw, 6.6svh); }
+    .steps { grid-template-columns: 1fr 1fr; }
+  }
+</style>

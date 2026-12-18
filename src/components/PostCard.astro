@@ -1,0 +1,20 @@
+---
+import { link } from '../lib/link';
+import type { CollectionEntry } from 'astro:content';
+interface Props { post: CollectionEntry<'blog'> }
+const { post } = Astro.props;
+const date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(post.data.date);
+---
+
+<a class="card post" href={link(`/blog/${post.id}`)}>
+  <time datetime={post.data.date.toISOString().slice(0, 10)}>{date}</time>
+  <span class="title">{post.data.title}</span>
+  <span class="text">{post.data.placeholder && 'Placeholder post. '}{post.data.summary}</span>
+</a>
+
+<style>
+  .post { display: grid; grid-template-rows: auto 1fr auto; gap: var(--s4); padding: var(--s4); min-height: 17rem; }
+  time { font-size: var(--size-small); color: var(--text-soft); }
+  .title { font-size: var(--size-heading); font-weight: var(--weight-display); line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
+  .text { color: var(--text-soft); line-height: 1.45; }
+</style>

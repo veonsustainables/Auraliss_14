@@ -1,0 +1,31 @@
+---
+import { link } from '../lib/link';
+/**
+ * The one canvas behind the whole site, kept alive across pages.
+ * Clips placed in /public/videos are picked up here when the site is built.
+ * The soft light underneath is the still version, for visitors without WebGL or with reduced motion.
+ */
+import { existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+const folder = join(process.cwd(), 'public', 'videos');
+const videos = existsSync(folder) ? readdirSync(folder).filter((f) => /\.(mp4|webm)$/i.test(f)).sort().map((f) => link(`/videos/${encodeURIComponent(f)}`)) : [];
+---
+
+<div class="stage" data-stage data-videos={JSON.stringify(videos)} transition:persist="stage" aria-hidden="true">
+  <div class="still"></div>
+  <canvas></canvas>
+</div>
+
+<style>
+  .stage { position: fixed; inset: 0 0 auto; height: 100lvh; z-index: var(--z-stage); pointer-events: none; background: var(--black); }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; visibility: hidden; }
+  .still {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(60vh 46vh at 72% 46%, rgb(44 221 203 / 0.34), rgb(44 221 203 / 0.1) 55%, transparent 100%),
+      linear-gradient(transparent 79%, rgb(44 221 203 / 0.14) 80%, transparent 96%);
+  }
+  :global(html.stage-on) canvas { visibility: visible; }
+  :global(html.stage-on) .still, :global(html.stage-wait) .still { visibility: hidden; }
+</style>

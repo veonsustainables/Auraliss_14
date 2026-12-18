@@ -1,0 +1,70 @@
+---
+import { link } from '../../lib/link';
+import Base from '../../layouts/Base.astro';
+import Closing from '../../components/Closing.astro';
+import Mark from '../../components/Mark.astro';
+import { pages } from '../../data/pages';
+import { twin } from '../../data/services';
+const cue = (scan: number, yaw: number) => JSON.stringify({ motor: { scan, yaw }, twin: { scan, yaw } });
+---
+
+<Base title={pages.digitalTwin.title} description={pages.digitalTwin.summary} page="digital-twin" draft="src/data/pages.ts and src/data/services.ts">
+  <!-- One continuous shot: a machine, the light that measures it, and the copy that is left behind. -->
+  <section class="shot" data-scene="studio">
+    <div class="shot__view"><div class="shot__hold" data-hold>
+      <Mark actor="motor" class="machine" ask={{ yaw: -30, scan: 0, speed: 0.5 }} describe />
+      <Mark actor="twin" class="machine" ask={{ yaw: -30, scan: 0, speed: 0.5 }} describe />
+    </div></div>
+    <div class="shot__text" data-steps>
+      <div data-cue={cue(0, -30)}>
+        <h1 class="huge" data-reveal data-quiet>{pages.digitalTwin.headline}</h1>
+        <p class="lead" data-rise="0.4">{pages.digitalTwin.summary}</p>
+        <div data-rise="0.55"><a class="button" href={link('/contact')}>Talk to us</a></div>
+      </div>
+      <div class="step" data-cue={cue(1, -30)}><h2>{twin.scanTitle}</h2><p class="lead">{twin.scanText}</p></div>
+      <div class="step push" data-cue={cue(1, -24)}>
+        <h2>{twin.pushTitle}</h2><p class="lead">{twin.pushText}</p>
+        <div class="control card">
+          <label for="speed">{twin.slider} <output for="speed" data-speed-value>100%</output></label>
+          <input id="speed" type="range" min="50" max="200" step="1" value="100" data-speed data-messages={JSON.stringify(twin.messages)} />
+          <p role="status" data-speed-message>{twin.messages[0]}</p>
+          <p class="small">{twin.demoNote}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" data-ground="light" data-scene="day">
+    <h2 class="title" data-reveal>{twin.testTitle}</h2>
+    <dl class="rows list" data-rise="children">{twin.tests.map((t) => <div><dt>{t.name}</dt><dd>{t.text}</dd></div>)}</dl>
+  </section>
+
+  <Closing {...twin.call} href='/contact' />
+</Base>
+
+<style>
+  .shot__hold { display: grid; align-content: center; gap: 1svh; padding-top: var(--header-h); }
+  .machine { height: min(40svh, 31rem); }
+  .shot h1 { max-width: 9ch; }
+  .control { max-width: 26rem; padding: var(--s4); display: grid; gap: var(--s3); margin-top: var(--s2); background: rgb(0 0 0 / 0.72); }
+  label { display: flex; justify-content: space-between; font-weight: var(--weight-strong); }
+  output { color: var(--turquoise); font-variant-numeric: tabular-nums; }
+  .control p { line-height: 1.45; min-height: 2.9em; }
+  .control .small { font-size: var(--size-small); color: var(--text-soft); min-height: 0; }
+  input[type='range'] { appearance: none; width: 100%; height: 2.75rem; background: linear-gradient(var(--line-strong), var(--line-strong)) center / 100% 1px no-repeat; cursor: pointer; }
+  input[type='range']::-webkit-slider-thumb { appearance: none; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--turquoise); border: 0.35rem solid var(--black); box-shadow: 0 0 0 1px var(--turquoise); }
+  input[type='range']::-moz-range-thumb { width: 1.1rem; height: 1.1rem; border-radius: 50%; background: var(--turquoise); border: 0.35rem solid var(--black); box-shadow: 0 0 0 1px var(--turquoise); }
+  .list { margin-top: var(--s6); }
+  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
+    .shot__hold { align-content: start; padding: calc(var(--header-h) + 1svh) 0 0; gap: 0; }
+    .machine { height: 19svh; }
+    .shot .push { padding-bottom: var(--s4); gap: var(--s2); }
+    .push h2 { font-size: 1.85rem; }
+    .shot h1 { font-size: min(12.4vw, 6.4svh); }
+    .control { padding: var(--s3); gap: var(--s1); margin: 0; }
+    .control p { min-height: 0; }
+    .control [role='status'] { min-height: 2.9em; }
+  }
+  /* Short phones */
+  @media (max-width: 36rem) and (max-height: 43rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) and (max-height: 43rem) { .machine { height: 15svh; } .push > .lead { display: none; } .push h2 { font-size: 1.6rem; } }
+</style>
